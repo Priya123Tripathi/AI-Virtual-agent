@@ -91,11 +91,11 @@ const speak = useCallback((text) => {
   }
 
   if (url) {
-    // document.createElement ki jagah window.open use karein
-    window.location.href = url;
+   window.open(url, "_blank"); 
   }
-
+     isListeningRef.current = true; 
   await speak(response, lang);
+   isListeningRef.current = false;
 };
 
 
@@ -170,13 +170,19 @@ useEffect(() => {
         setAiText(data.response);
      
       }
-
+     
       isProcessingRef.current = false;
+
+      setTimeout(() => {
+  if (isVoiceActiveRef.current) {
+    try {
+      recognitionRef.current.start();
+    } catch (_) {}
+  }
+}, 5000);
     }
       
-
-    
-      recognition.onstart = () => {
+  recognition.onstart = () => {
   isListeningRef.current = true;
 };
 

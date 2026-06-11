@@ -28,9 +28,9 @@ const [selectedImage,setselectedImage]=useState(null);
      const result=await axios.get(`${serverUrl}/api/user/current`,
       {withCredentials:true
 
-      })
+    })
 setUserdata(prev => {
-  if (!prev) return result.data;   // 🔥 FIRST LOAD SAFE
+  if (!prev) return result.data;   // FIRST LOAD SAFE
   return {
     ...prev,
     ...result.data,
@@ -38,7 +38,7 @@ setUserdata(prev => {
   };
 });
 
-      console.log(result.data)
+  console.log(result.data)
   }catch(err){
   console.log(err);
 
@@ -48,30 +48,30 @@ setUserdata(prev => {
 };
 
 
-const getGeminiResponse=async (command)=>{
-  try{
-  const result= await axios.post(`${serverUrl}/api/user/asktoassistant`,
-    {command},
-    {withCredentials:true,
-        headers: { "Content-Type": "application/json" },
-    })
-            console.log("✅ Gemini response:", result.data);
-   
-       if (Array.isArray(result.data?.history)) {
-      setUserdata(prev => {
-  if (!prev) return prev;
-  return {
-    ...prev,
-    history: result.data.history
-  };
-});
-       }
-            return result.data
-  }catch(err){
-  console.log(err)
-  
+const getGeminiResponse = async (command, onStream) => {
+  try {
+    console.log("Calling backend:", command);
+    
+    const response = await fetch(`${serverUrl}/api/user/asktoassistant`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ command })
+    });
+console.log("Status:", response.status);
+console.log("ContentType:", response.headers.get("Content-Type"));
+    const data = await response.json();
+    console.log("Data received:", data);
+
+    if (Array.isArray(data?.history)) {
+      setUserdata(prev => prev ? { ...prev, history: data.history } : prev);
+    }
+    return data;
+
+  } catch (err) {
+    console.log(err);
   }
-}
+};
 
 useEffect(()=>{
 handleCurrentUser()
@@ -92,23 +92,16 @@ const clearHistory = async () => {
     console.log("Clear history failed", err);
   }
 };
-
-
-
-
     const value={
    serverUrl,userdata,BackendImage,setUserdata, clearHistory ,setBackendImage
    ,frontendImage, loading,setFrontendImage,selectedImage,setselectedImage
   ,getGeminiResponse}
-  
-   return (
 
-   <UserDataContext.Provider value={value}>
+   return (
+  <UserDataContext.Provider value={value}>
   {children}
 </UserDataContext.Provider>
-
   )
-  
 }
 
 export default UserContext;

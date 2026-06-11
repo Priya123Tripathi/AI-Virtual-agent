@@ -5,7 +5,7 @@ import authRouter from "./routes/auth.routes.js";
 import userRouter from "./routes/user.routes.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
-import geminiResponse from "./gemini.js";
+import groqResponse from "./groqResponse.js";
 
 dotenv.config();
 

@@ -1,5 +1,5 @@
 import uploadOnCloudinary from "../config/cloudinary.js";
-import geminiResponse from "../gemini.js";
+import groqResponse from "../groqResponse.js"; // 
 import User from "../model/user.model.js";
 import moment from "moment"; // npm i moment
 
@@ -43,8 +43,7 @@ export const updateAssistant = async (req, res) => {
   }
 };
 export const askToAssistant = async (req, res) => {
-  console.log(" askToAssistant route hit — command received:", req.body.command);
-
+  
   try {
     const { command } = req.body;
 
@@ -75,7 +74,7 @@ export const askToAssistant = async (req, res) => {
     const assistantName = user.AssistantName || "Assistant";
 
     // Call Gemini
-    const result = await geminiResponse(command, assistantName, userName);
+    const result = await groqResponse(command, assistantName, userName);
 
     if (!result) {
       return res.status(502).json({ response: "No response from AI." });
@@ -103,7 +102,6 @@ export const askToAssistant = async (req, res) => {
     const userInput = gemResult.userinput ?? gemResult.userInput ?? "";
     const type = gemResult.type;
 
-   
     const istTime = moment().add(5, 'hours').add(30, 'minutes');
 
     switch (type) {
@@ -124,13 +122,13 @@ export const askToAssistant = async (req, res) => {
         });
 
       default:
-        return res.json({
-          type: type || "general",
-          userInput,
-          response: gemResult.response ?? "I'm not sure how to help with that.",
-          history: user.history,
-        });
-    }
+    return res.json({
+    type: type || "general",
+    userInput,
+    response: gemResult.response ?? "I'm not sure how to help with that.",
+    history: user.history,
+  });
+  }
   } catch (err) {
     console.error("askToAssistant error:", err);
     return res.status(500).json({ response: "Internal Server Error" });
