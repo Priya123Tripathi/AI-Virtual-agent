@@ -155,13 +155,13 @@ const buildToolResult = (toolName, toolArgs) => {
       };
       const r = map[toolArgs.info_type];
       return { type: r.type, response: `It is ${r.val}` };
-    }
-    case "general_response":
+     }
+     case "general_response":
       return {
         type: "general",
         response: toolArgs.answer
       };
-    default:
+     default:
       return { type: "general", response: "I am not sure about that." };
   }
 };
@@ -172,7 +172,7 @@ const groqResponse = async (
   userName = "Creator",
   stream = false
 ) => {
-  try {
+   try {
     const apiKey = process.env.GROQ_API_KEY;
     if (!apiKey) {
       throw new Error("Missing GROQ_API_KEY in .env file");
@@ -183,8 +183,8 @@ const groqResponse = async (
 
     const systemPrompt = `You are a voice-enabled assistant named ${assistantName} created by ${userName}.
 
-STRICT RULES:
-1. ALWAYS use tools for actions — NEVER answer in text for these:
+ STRICT RULES:
+ 1. ALWAYS use tools for actions — NEVER answer in text for these:
    - Searching Google → google_search tool
    - YouTube search → youtube_search tool
    - Playing songs/videos → youtube_play tool
