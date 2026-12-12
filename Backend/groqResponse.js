@@ -179,7 +179,7 @@ const groqResponse = async (
     }
 
     const groq = new Groq({ apiKey });
-    const MODEL = "llama-3.1-8b-instant";
+    const MODEL = "openai/gpt-oss-20b" ; 
 
     const systemPrompt = `You are a voice-enabled assistant named ${assistantName} created by ${userName}.
 
